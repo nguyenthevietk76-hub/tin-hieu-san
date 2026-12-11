@@ -8,6 +8,7 @@ import { Industries } from "./pages/Industries";
 import { Watchlist } from "./pages/Watchlist";
 import { Compare } from "./pages/Compare";
 import { Finance } from "./pages/Finance";
+import { ScoreReport } from "./pages/ScoreReport";
 
 function NotFound() {
   return (
@@ -33,6 +34,7 @@ export function App() {
           <Route path="industries" element={<Industries />} />
           <Route path="compare" element={<Compare />} />
           <Route path="watchlist" element={<Watchlist />} />
+          <Route path="cham-diem" element={<ScoreReport />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

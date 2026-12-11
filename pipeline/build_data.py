@@ -440,11 +440,12 @@ def metrics(y, p) -> dict:
 
 
 def band(pct: float) -> str:
-    if pct >= 90:
+    """Bốn nhóm như đề tài: Rất cao top 5%, Cao 5–10%, Theo dõi 10–20%, Thấp ("medium" = Theo dõi)."""
+    if pct >= 95:
         return "very_high"
-    if pct >= 75:
+    if pct >= 90:
         return "high"
-    if pct >= 50:
+    if pct >= 80:
         return "medium"
     return "low"
 

@@ -95,6 +95,19 @@ export function Dashboard() {
         <Seg value={ex} options={[["all", "Tất cả sàn"], ["HOSE", "HOSE"], ["HNX", "HNX"]]} onChange={setEx} />
       </div>
 
+      <div className="cta-score">
+        <div>
+          <h3>Mới: tự chấm điểm một báo cáo thường niên</h3>
+          <p>
+            Tải lên tệp PDF báo cáo thường niên, công cụ ước lượng mức rủi ro bị xử lý vì vi phạm tuân thủ trong 12 tháng tới và cho
+            thấy mô hình đã dự báo đúng đến đâu trong quá khứ. Tệp được xử lý ngay trên máy bạn.
+          </p>
+        </div>
+        <Link className="btn btn-primary" to="/cham-diem">
+          <Icon name="upload" /> Chấm điểm BCTN
+        </Link>
+      </div>
+
       <nav className="secnav" aria-label="Các mục">
         {SECTIONS.map(([id, label]) => (
           <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}>

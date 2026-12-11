@@ -9,6 +9,7 @@ import { useTheme, useWatchlist } from "../lib/store";
 const NAV: Array<Array<{ to: string; label: string; icon: string; end?: boolean }>> = [
   [
     { to: "/", label: "Tổng quan", icon: "dashboard", end: true },
+    { to: "/cham-diem", label: "Chấm điểm BCTN", icon: "upload" },
     { to: "/screener", label: "Sàng lọc rủi ro", icon: "radar" },
     { to: "/finance", label: "Sức khỏe tài chính", icon: "trend" },
     { to: "/events", label: "Sự kiện xử lý", icon: "bell" },

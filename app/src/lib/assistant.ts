@@ -97,6 +97,12 @@ export async function ask(question: string, contextTicker: string | null): Promi
       sources: [],
     };
 
+  if (!ticker && has(f, /bao cao thuong nien|bctn|tai (len )?(file|tep|pdf)|upload|cham diem|do chinh xac|du bao (tot|dung|chinh xac)|tin cay/))
+    return {
+      text: "Bạn có thể tự chấm một báo cáo thường niên ở trang **Chấm điểm BCTN** (menu ☰ → Chấm điểm BCTN): tải tệp PDF lên, công cụ đọc văn bản ngay trên máy, ghép số liệu tài chính và xếp báo cáo vào 4 nhóm Rất cao (top 5%), Cao (5–10%), Theo dõi (10–20%), Thấp. Trang đó cũng có mục **Mô hình dự báo tốt đến đâu**: tỷ lệ doanh nghiệp từng nhóm thực sự bị xử lý trong 12 tháng khi kiểm định 2019–2023 và năm 2024.",
+      sources: [],
+    };
+
   const wantsForecast = has(f, /du bao|du doan|12 thang|sap toi|tuong lai|nam toi|nam sau|se bi|kha nang|xac suat/);
   if (ticker) return company(ticker, d);
   if (has(f, /auc|do chinh xac|chinh xac|tin cay|mo hinh|phuong phap|cach tinh/) && !wantsForecast) return method(d);

@@ -639,3 +639,48 @@ a.tk:hover { text-decoration: none; color: var(--brand-text); }
   .chat-fab svg { width: 22px; height: 22px; }
   .content { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
+
+/* ---------------- Chấm điểm BCTN ---------------- */
+.h3 { font-size: 14px; font-weight: 650; margin: 0 0 8px; }
+.dropzone {
+  border: 1.5px dashed var(--border-strong); border-radius: 16px; padding: 34px 20px; display: flex; flex-direction: column;
+  align-items: center; gap: 12px; text-align: center; background: var(--bg-sunken); transition: border-color .15s, background .15s;
+}
+.dropzone.on { border-color: var(--brand); background: var(--brand-soft); }
+.dropzone > svg { color: var(--brand-text); }
+.dz-title { font-weight: 650; font-size: 16px; }
+.progress { width: min(420px, 90%); height: 6px; border-radius: 99px; background: var(--bg-hover); overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--brand); transition: width .2s; }
+.result { border-top: 3px solid var(--tier); }
+.result-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: center; }
+.result-tier { font-size: 34px; font-weight: 750; letter-spacing: -.02em; margin-top: 8px; }
+.result-gauge { position: relative; }
+.gauge-lbl { position: absolute; left: 0; right: 0; top: 92px; display: flex; flex-direction: column; align-items: center; }
+.gauge-lbl .num { font-size: 30px; font-weight: 750; line-height: 1; }
+.gauge-scale { display: flex; justify-content: space-between; margin-top: -8px; }
+.sev-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.blocks { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 10px; }
+.block-row { display: grid; grid-template-columns: 140px minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+.block-row .track { height: 8px; border-radius: 99px; background: var(--bg-sunken); overflow: hidden; }
+.block-row .track span { display: block; height: 100%; border-radius: 99px; }
+.block-row .num { text-align: right; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field-l { font-size: 12px; color: var(--text-2); font-weight: 550; }
+.field-h { font-size: 11px; color: var(--text-3); }
+.field .input, .field .select { width: 100%; }
+.tbl.compact td, .tbl.compact th { padding: 7px 8px; }
+.how p { color: var(--text-2); font-size: 13px; margin: 6px 0 0; line-height: 1.55; }
+.cta-score { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 18px 20px; border-radius: 14px;
+  background: linear-gradient(100deg, var(--brand-soft), transparent 70%); border: 1px solid var(--border); }
+.cta-score h3 { margin: 0; font-size: 17px; }
+.cta-score p { margin: 4px 0 0; color: var(--text-2); font-size: 13px; max-width: 680px; }
+.sev { font-size: 10.5px; font-weight: 700; padding: 0 6px; height: 18px; border-radius: 3px; display: inline-flex; align-items: center; white-space: nowrap; }
+.sev-1 { background: var(--yellow-soft); color: var(--yellow); }
+.sev-2 { background: var(--red-soft); color: var(--red); }
+.sev-3 { background: var(--red); color: #fff; }
+@media (max-width: 860px) {
+  .result-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .result-tier { font-size: 28px; }
+}

@@ -7,6 +7,7 @@ import { Icon } from "./Icon";
 
 const PAGES = [
   { to: "/", label: "Tổng quan thị trường", icon: "dashboard" },
+  { to: "/cham-diem", label: "Chấm điểm báo cáo thường niên (tải PDF)", icon: "upload" },
   { to: "/screener", label: "Sàng lọc rủi ro", icon: "radar" },
   { to: "/events", label: "Sự kiện xử lý", icon: "bell" },
   { to: "/industries", label: "Phân tích ngành", icon: "layers" },

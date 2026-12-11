@@ -60,7 +60,7 @@ export function Screener() {
           <div className="eyebrow">Sàng lọc</div>
           <h1>Bộ sàng lọc rủi ro</h1>
           <p>
-            Điểm rủi ro 0–100, tô màu <strong style={{ color: "var(--red)" }}>đỏ</strong> (cao) · <strong style={{ color: "var(--yellow)" }}>vàng</strong> (trung bình) · <strong style={{ color: "var(--green)" }}>xanh</strong> (thấp): điểm 90 nghĩa là rủi ro cao hơn 90% doanh nghiệp đang niêm yết, xét theo xác suất bị xử lý trong 12 tháng tới. <strong>Tuân thủ</strong>:
+            Điểm rủi ro 0–100: điểm 90 nghĩa là rủi ro cao hơn 90% doanh nghiệp đang niêm yết, xét theo xác suất bị xử lý trong 12 tháng tới. Bốn nhóm theo cách chia của đề tài: <strong style={{ color: "var(--red)" }}>Rất cao</strong> (top 5%) · <strong style={{ color: "var(--red-2)" }}>Cao</strong> (5–10%) · <strong style={{ color: "var(--yellow)" }}>Theo dõi</strong> (10–20%) · <strong style={{ color: "var(--green)" }}>Thấp</strong>. <strong>Tuân thủ</strong>:
             chậm công bố BCTC, xử phạt CBTT, vi phạm khác, hủy niêm yết bắt buộc. <strong>Tài chính</strong>: ý kiến
             kiểm toán, lỗ lũy kế, hủy niêm yết do kết quả kinh doanh.
           </p>

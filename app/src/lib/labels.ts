@@ -50,15 +50,16 @@ export const DIRECTION: Record<string, string> = {
 export const BAND: Record<Band, { label: string; cls: string; color: string }> = {
   very_high: { label: "Rất cao", cls: "b-vh", color: "var(--red)" },
   high: { label: "Cao", cls: "b-h", color: "var(--red-2)" },
-  medium: { label: "Trung bình", cls: "b-m", color: "var(--yellow)" },
+  medium: { label: "Theo dõi", cls: "b-m", color: "var(--yellow)" },
   low: { label: "Thấp", cls: "b-l", color: "var(--green)" },
 };
 
 export function bandOf(pct: number | null | undefined): Band | null {
   if (pct == null) return null;
-  if (pct >= 90) return "very_high";
-  if (pct >= 75) return "high";
-  if (pct >= 50) return "medium";
+  // bốn nhóm như đề tài: Rất cao top 5% · Cao 5–10% · Theo dõi 10–20% · Thấp 80% còn lại
+  if (pct >= 95) return "very_high";
+  if (pct >= 90) return "high";
+  if (pct >= 80) return "medium";
   return "low";
 }
 
@@ -83,4 +84,20 @@ export const STATUS_CLS: Record<string, string> = {
   "Đang bị cảnh báo": "b-status",
   "Đang bị kiểm soát": "b-status",
   "Tạm ngừng giao dịch": "b-status",
+};
+
+/** Mức độ nghiêm trọng của biện pháp xử lý (như đề tài): 1 cảnh báo/xử phạt · 2 kiểm soát/hạn chế/tạm ngừng · 3 hủy niêm yết. */
+export const SEVERITY: Record<string, 1 | 2 | 3> = {
+  canh_bao: 1,
+  xu_phat: 1,
+  kiem_soat: 2,
+  kiem_soat_dac_biet: 2,
+  han_che_gd: 2,
+  tam_ngung_gd: 2,
+  huy_niem_yet: 3,
+};
+export const SEVERITY_LABEL: Record<1 | 2 | 3, string> = {
+  1: "Mức 1 · cảnh báo, xử phạt",
+  2: "Mức 2 · kiểm soát, hạn chế, tạm ngừng",
+  3: "Mức 3 · hủy niêm yết",
 };

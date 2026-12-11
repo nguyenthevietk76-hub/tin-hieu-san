@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts/core";
-import { BarChart, LineChart, PieChart, HeatmapChart, ScatterChart } from "echarts/charts";
+import { BarChart, LineChart, PieChart, HeatmapChart, ScatterChart, GaugeChart } from "echarts/charts";
 import {
   GridComponent,
   TooltipComponent,
@@ -13,7 +13,7 @@ import { SVGRenderer } from "echarts/renderers";
 import type { EChartsCoreOption } from "echarts/core";
 
 echarts.use([
-  BarChart, LineChart, PieChart, HeatmapChart, ScatterChart,
+  BarChart, LineChart, PieChart, HeatmapChart, ScatterChart, GaugeChart,
   GridComponent, TooltipComponent, LegendComponent, VisualMapComponent, MarkLineComponent, DataZoomComponent,
   SVGRenderer,
 ]);

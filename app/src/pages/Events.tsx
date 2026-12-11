@@ -4,7 +4,7 @@ import { Avatar, Card, ECode, ECodes, ErrorBox, Loading, Pager } from "../compon
 import { Icon } from "../components/Icon";
 import { useEvents } from "../lib/data";
 import { downloadCsv, fmtDate, fold } from "../lib/format";
-import { AGENCY, DIRECTION, E_SHORT, MEASURE } from "../lib/labels";
+import { AGENCY, DIRECTION, E_SHORT, MEASURE, SEVERITY, SEVERITY_LABEL } from "../lib/labels";
 
 const PAGE = 40;
 const host = (u: string) => {
@@ -22,6 +22,7 @@ export function Events() {
   const [q, setQ] = useState(sp.get("q") ?? "");
   const [codes, setCodes] = useState<string[]>(sp.get("e") ? sp.get("e")!.split(",") : []);
   const [m, setM] = useState("");
+  const [sev, setSev] = useState(sp.get("muc") ?? "");
   const [ag, setAg] = useState("");
   const [year, setYear] = useState("");
   const [other, setOther] = useState(false);
@@ -36,12 +37,13 @@ export function Events() {
       if (!other && !e.e) return false;
       if (codes.length && !codes.some((c) => e.e.split(";").includes(c))) return false;
       if (m && e.m !== m) return false;
+      if (sev && String(SEVERITY[e.m] ?? "") !== sev) return false;
       if (ag && e.ag !== ag) return false;
       if (year && !e.d.startsWith(year)) return false;
       if (f && !fold(`${e.t} ${e.name ?? ""} ${e.why ?? ""} ${e.title} ${e.doc ?? ""}`).includes(f)) return false;
       return true;
     });
-  }, [data, q, codes, m, ag, year, other]);
+  }, [data, q, codes, m, sev, ag, year, other]);
 
   if (error) return <ErrorBox msg={error} />;
   const pages = Math.ceil(rows.length / PAGE);
@@ -69,7 +71,7 @@ export function Events() {
               "radar_su_kien.csv",
               rows.map((e) => ({
                 ma_su_kien: e.id, ma: e.t, ten: e.name ?? "", ngay: e.d, co_quan: AGENCY[e.ag] ?? e.ag,
-                bien_phap: MEASURE[e.m] ?? e.m, nhom: e.e.split(";").map((c) => E_SHORT[c] ?? c).join(", "), ly_do: e.why ?? "", can_cu: e.law ?? "",
+                bien_phap: MEASURE[e.m] ?? e.m, muc_do: SEVERITY[e.m] ?? "", nhom: e.e.split(";").map((c) => E_SHORT[c] ?? c).join(", "), ly_do: e.why ?? "", can_cu: e.law ?? "",
                 so_van_ban: e.doc ?? "", url: e.urls.join(" ; "),
               })),
             )
@@ -92,6 +94,10 @@ export function Events() {
           <select className="select" value={year} onChange={(e) => { setYear(e.target.value); setPage(0); }}>
             <option value="">Mọi năm</option>
             {years.map((y) => <option key={y}>{y}</option>)}
+          </select>
+          <select className="select" value={sev} onChange={(e) => { setSev(e.target.value); setPage(0); }} title="Mức độ nghiêm trọng của biện pháp xử lý">
+            <option value="">Mọi mức độ</option>
+            {([1, 2, 3] as const).map((k) => <option key={k} value={k}>{SEVERITY_LABEL[k]}</option>)}
           </select>
           <select className="select" value={m} onChange={(e) => { setM(e.target.value); setPage(0); }}>
             <option value="">Mọi biện pháp</option>
@@ -152,6 +158,7 @@ export function Events() {
                         </td>
                         <td data-label="Nhóm"><ECodes value={e.e} /></td>
                         <td data-label="Biện pháp" style={{ whiteSpace: "nowrap" }}>
+                          {SEVERITY[e.m] && <span className={`sev sev-${SEVERITY[e.m]}`} title={SEVERITY_LABEL[SEVERITY[e.m]]}>M{SEVERITY[e.m]}</span>}{" "}
                           {MEASURE[e.m] ?? e.m}
                           {e.dir === "nang_cap" && <div className="xs faint">{DIRECTION[e.dir]}</div>}
                         </td>
