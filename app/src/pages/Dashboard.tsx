@@ -97,11 +97,8 @@ export function Dashboard() {
 
       <div className="cta-score">
         <div>
-          <h3>Mới: tự chấm điểm một báo cáo thường niên</h3>
-          <p>
-            Tải lên tệp PDF báo cáo thường niên, công cụ ước lượng mức rủi ro bị xử lý vì vi phạm tuân thủ trong 12 tháng tới và cho
-            thấy mô hình đã dự báo đúng đến đâu trong quá khứ. Tệp được xử lý ngay trên máy bạn.
-          </p>
+          <h3>Chấm điểm một báo cáo thường niên</h3>
+          <p>Tải PDF lên, nhận ngay mức rủi ro vi phạm tuân thủ trong 12 tháng tới và độ tin cậy của dự báo.</p>
         </div>
         <Link className="btn btn-primary" to="/cham-diem">
           <Icon name="upload" /> Chấm điểm BCTN

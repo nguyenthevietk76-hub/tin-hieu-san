@@ -203,11 +203,13 @@ class Prep:
 
     def fit(self, d: pd.DataFrame) -> "Prep":
         X = self.raw(d)
-        self.lo = {v: float(X[v].quantile(0.01)) for v in CONT}
-        self.hi = {v: float(X[v].quantile(0.99)) for v in CONT}
+        # cột hoàn toàn trống trong tập học (VD: mức giống ngành năm 2015 chưa có năm trước để so) → không cắt, điền 0
+        q = lambda v, a: float(X[v].quantile(a)) if X[v].notna().any() else (-np.inf if a < .5 else np.inf)
+        self.lo = {v: q(v, 0.01) for v in CONT}
+        self.hi = {v: q(v, 0.99) for v in CONT}
         for v in CONT:
             X[v] = X[v].clip(self.lo[v], self.hi[v])
-        self.med = {v: float(X[v].median()) for v in FIN + GOV + TXT}
+        self.med = {v: (float(X[v].median()) if X[v].notna().any() else 0.0) for v in FIN + GOV + TXT}
         X = X.fillna(self.med)
         self.cols = list(X.columns)
         self.mu = X.mean().to_dict()
@@ -232,6 +234,29 @@ def fit(d: pd.DataFrame, inds, C, l1):
 
 def predict(pr, m, d):
     return m.predict_proba(pr.transform(d))[:, 1]
+
+
+def logit(pr, m, d) -> np.ndarray:
+    return pr.transform(d) @ m.coef_[0] + m.intercept_[0]
+
+
+def prior_offset(y: pd.Series) -> float:
+    """Trọng số lớp cân bằng làm lệch hệ số chặn đúng ln(n0/n1); trừ đi để ra xác suất theo tỷ lệ thực (King & Zeng 2001)."""
+    return float(np.log((len(y) - y.sum()) / y.sum()))
+
+
+def contributions(pr, m, d: pd.DataFrame) -> list[dict]:
+    """Đóng góp log-odds của từng yếu tố so với DN trung bình (gộp chỉ báo thiếu vào biến gốc, gộp các biến ngành)."""
+    Z = pr.transform(d) * m.coef_[0]
+    keys = [c[5:] if c.startswith("miss_") else "industry" if c.startswith("ind_") else c for c in pr.cols]
+    uniq = list(dict.fromkeys(keys))
+    pos = {k: [j for j, x in enumerate(keys) if x == k] for k in uniq}
+    return [{k: round(float(row[pos[k]].sum()), 3) for k in uniq} for row in Z]
+
+
+def raw_inputs(d: pd.DataFrame) -> list[dict]:
+    cols = FIN + GOV + TXT
+    return [{k: round(float(v), 4) for k, v in zip(cols, row) if pd.notna(v)} for row in d[cols].to_numpy(dtype=float)]
 
 
 def tier_of(rank_pct: pd.Series) -> pd.Series:

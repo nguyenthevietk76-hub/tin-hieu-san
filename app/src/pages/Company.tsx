@@ -173,10 +173,16 @@ function Overview({ d }: { d: CompanyDetail }) {
         action={<Seg value={target} options={[["Y1", "Tuân thủ"], ["Y2", "Tài chính"]]} onChange={setTarget} />}
       >
         <Drivers drivers={drivers} x={x} />
+        {target === "Y1" && d.live?.bctn_fy && (
+          <div className="xs faint mt">
+            Dữ liệu: BCTN năm {d.live.bctn_fy}, BCTC năm gần nhất, sự kiện xử lý đến {fmtDate(d.live.as_of)}. Cùng mô hình với trang{" "}
+            <Link to="/cham-diem">Chấm điểm BCTN</Link>.
+          </div>
+        )}
         {mm?.oos.auc && (
           <div className="xs faint mt">
-            Độ chính xác mô hình kiểm định ngoài mẫu 2019–2024: AUC {mm.oos.auc.toFixed(2)}, nhóm 10% rủi ro cao nhất
-            có tỷ lệ vi phạm gấp {mm.oos.top10_lift?.toFixed(1)} lần trung bình.
+            Kiểm định ngoài mẫu 2019–2024: AUC {mm.oos.auc.toFixed(2)}; 10% điểm cao nhất có tỷ lệ bị xử lý gấp{" "}
+            {mm.oos.top10_lift?.toFixed(1)} lần trung bình.
           </div>
         )}
       </Card>

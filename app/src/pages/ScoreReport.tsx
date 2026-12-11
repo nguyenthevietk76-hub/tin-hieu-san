@@ -20,6 +20,7 @@ import {
 } from "../lib/scorer/features";
 import { TIER_INFO, daysBetween, finFromRows, score, type Centroids, type Scorer } from "../lib/scorer/model";
 import type { Company, CompanyDetail } from "../lib/types";
+import { BAND, bandOf } from "../lib/labels";
 
 type Stage = "idle" | "reading" | "ocr" | "ready" | "error";
 
@@ -253,12 +254,11 @@ export function ScoreReport() {
     <>
       <div className="page-head">
         <div>
-          <div className="eyebrow">Công cụ mới</div>
+          <div className="eyebrow">Chấm điểm</div>
           <h1>Chấm điểm báo cáo thường niên</h1>
           <p>
-            Tải lên một báo cáo thường niên (PDF). Công cụ đọc văn bản, nhận diện doanh nghiệp, ghép với số liệu tài chính rồi ước lượng
-            mức rủi ro bị cảnh báo, kiểm soát, xử phạt hoặc hủy niêm yết vì vi phạm tuân thủ trong <b>12 tháng</b> sau ngày công bố
-            báo cáo — kèm theo bằng chứng mô hình đã dự báo đúng đến đâu trong quá khứ.
+            Tải lên BCTN (PDF) để biết mức rủi ro doanh nghiệp bị cảnh báo, kiểm soát, xử phạt hoặc hủy niêm yết vì vi phạm tuân thủ
+            trong <b>12 tháng</b> sau ngày công bố.
           </p>
         </div>
       </div>
@@ -307,10 +307,7 @@ export function ScoreReport() {
                 }}
               />
             </label>
-            <div className="faint xs">
-              🔒 Tệp được xử lý ngay trên máy của bạn, <b>không tải lên máy chủ</b>. Tải báo cáo tại trang công bố thông tin của HOSE,
-              HNX hoặc website doanh nghiệp.
-            </div>
+            <div className="faint xs">🔒 Tệp được xử lý trên máy bạn, không tải lên máy chủ.</div>
           </>
         )}
       </div>
@@ -329,7 +326,7 @@ export function ScoreReport() {
           />
 
           <div className="grid g-2 mt">
-            <Card title="Thông tin dùng để chấm" sub="Tự nhận diện từ báo cáo và dữ liệu của web – bạn có thể sửa nếu chưa đúng.">
+            <Card title="Thông tin dùng để chấm" sub="Tự nhận diện – sửa nếu chưa đúng.">
               <div className="form-grid">
                 <Field label="Mã chứng khoán">
                   <input
@@ -402,42 +399,17 @@ export function ScoreReport() {
         </>
       )}
 
-      <Card className="mt" title="Mô hình dự báo tốt đến đâu?" sub="Kết quả kiểm định ngoài mẫu trên dữ liệu thật của đề tài nghiên cứu">
+      <Card className="mt" title="Độ tin cậy của dự báo">
         {m ? <ModelQuality m={m} highlight={result?.r.tier ?? null} /> : <Loading />}
       </Card>
 
-      <Card className="mt" title="Cách công cụ hoạt động">
-        <div className="grid g-3 how">
-          <div>
-            <b>1 · Đọc và làm sạch báo cáo</b>
-            <p>
-              Tách chữ từng trang; bỏ mục lục, báo cáo kiểm toán, toàn bộ báo cáo tài chính và mọi câu nhắc tới việc cổ phiếu đang bị
-              cảnh báo/kiểm soát – để mô hình không “nhìn trước đáp án”. Trang scan có thể nhận dạng chữ (OCR) ngay trên máy.
-            </p>
-          </div>
-          <div>
-            <b>2 · Đo ba nhóm tín hiệu</b>
-            <p>
-              <b>Tài chính</b>: ROA, đòn bẩy, dòng tiền, quy mô, tăng trưởng. <b>Quản trị – công bố</b>: công bố muộn, kiêm nhiệm,
-              kiểm toán Big4, số lần bị xử lý trong 3 năm trước. <b>Văn bản</b>: độ dài, độ dài câu, tỷ lệ con số, từ ngữ tiêu cực/tích cực/bất định/pháp lý, mức giống
-              báo cáo cùng ngành.
-            </p>
-          </div>
-          <div>
-            <b>3 · Xếp nhóm rủi ro</b>
-            <p>
-              Hồi quy logistic học từ {m ? fmtInt(m.train.n) : "…"} doanh nghiệp-năm niêm yết trên HOSE, HNX. Điểm được so với toàn bộ
-              doanh nghiệp năm 2024 để xếp vào bốn nhóm: Rất cao (top 5%), Cao (5–10%), Theo dõi (10–20%), Thấp.
-            </p>
-          </div>
-        </div>
-        <p className="faint xs" style={{ marginTop: 12 }}>
-          Phạm vi: doanh nghiệp phi tài chính (không gồm ngân hàng, bảo hiểm, chứng khoán, quỹ). Vi phạm được tính là bị cảnh báo,
-          kiểm soát, hạn chế hay tạm ngừng giao dịch do chậm công bố báo cáo tài chính hoặc vi phạm công bố thông tin, bị UBCKNN xử
-          phạt về công bố thông tin, quản trị, hoặc bị hủy niêm yết bắt buộc vì lý do tuân thủ. Kết quả chỉ để tham khảo, không phải
-          khuyến nghị đầu tư.
-        </p>
-      </Card>
+      <p className="faint xs mt" style={{ maxWidth: 900 }}>
+        <b>Phạm vi:</b> doanh nghiệp phi tài chính niêm yết trên HOSE, HNX. <b>Vi phạm tuân thủ:</b> chậm công bố BCTC, vi phạm
+        công bố thông tin, bị UBCKNN xử phạt về công bố thông tin hoặc quản trị, hủy niêm yết bắt buộc vì tuân thủ. <b>Mô hình:</b>{" "}
+        hồi quy logistic học từ {m ? fmtInt(m.train.n) : "…"} doanh nghiệp-năm ({m?.train.years.join("–")}), dùng tín hiệu tài chính,
+        quản trị – công bố và văn bản BCTN; cùng mô hình với điểm rủi ro tuân thủ trên toàn web. Kết quả để tham khảo, không phải
+        khuyến nghị đầu tư.
+      </p>
     </>
   );
 }
@@ -458,10 +430,9 @@ function ResultCard({ m, res, ticker, fy, company, detail, pub }: {
   const info = TIER_INFO[res.tier];
   const hist = m.eval.test.tiers.find((t) => t.tier === res.tier)!;
   const contribs = [...res.contribs].filter((c) => Math.abs(c.contrib) > 0.005).sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib));
-  const up = contribs.filter((c) => c.contrib > 0).slice(0, 5);
-  const down = contribs.filter((c) => c.contrib < 0).slice(0, 5);
+  const up = contribs.filter((c) => c.contrib > 0).slice(0, 4);
+  const down = contribs.filter((c) => c.contrib < 0).slice(0, 3);
   const max = Math.max(0.2, ...contribs.map((c) => Math.abs(c.contrib)));
-  const tot = res.blocks.fin + res.blocks.gov + res.blocks.txt + res.blocks.ctrl || 1;
   const until = pub ? new Date(Date.parse(pub) + 365 * 86400000).toISOString().slice(0, 10) : null;
   const yr = detail?.years?.find((y) => y.fiscal_year === fy);
   const inSample = fy >= m.train.years[0] && fy <= m.train.years[1];
@@ -511,25 +482,26 @@ function ResultCard({ m, res, ticker, fy, company, detail, pub }: {
           <div className="result-tier">
             Mức rủi ro: <span style={{ color: info.color }}>{info.label}</span>
           </div>
-          <p className="muted" style={{ margin: "6px 0 0", maxWidth: 560 }}>
-            Điểm của báo cáo này cao hơn <b>{fmtInt(res.pctAbove)}%</b> doanh nghiệp niêm yết năm 2024 ({info.range}). Trong kiểm định
-            2019–2023, nhóm <b>{info.label}</b> có <b style={{ color: info.color }}>{fmtPct(hist.rate)}</b> doanh nghiệp bị xử lý vì vi
-            phạm tuân thủ trong 12 tháng sau ngày công bố BCTN — gấp <b>{hist.lift?.toLocaleString("vi-VN")} lần</b> mức chung{" "}
-            {fmtPct(m.eval.test.base)}.
-            {until && <> Khoảng thời gian dự báo: {fmtDate(pub)} – {fmtDate(until)}.</>}
-          </p>
+          <ul className="result-facts">
+            <li>Điểm cao hơn <b>{fmtInt(res.pctAbove)}%</b> doanh nghiệp niêm yết năm 2024.</li>
+            <li>
+              Trong quá khứ, cứ 100 doanh nghiệp nhóm {info.label} thì <b style={{ color: info.color }}>{Math.round((hist.rate ?? 0) * 100)}</b>{" "}
+              bị xử lý trong 12 tháng (mức chung: {Math.round(m.eval.test.base * 100)}).
+            </li>
+            {until && <li>Thời gian dự báo: {fmtDate(pub)} – {fmtDate(until)}.</li>}
+          </ul>
           {hist.cases > 0 && (
             <div className="sev-row">
-              <span className="faint xs">Các vụ trong nhóm này (2019–2023):</span>
-              <span className="badge b-m">Mức 1 · cảnh báo, xử phạt: {hist.muc1}</span>
-              <span className="badge b-h">Mức 2 · kiểm soát, hạn chế, tạm ngừng: {hist.muc2}</span>
-              {hist.muc3 > 0 && <span className="badge b-vh">Mức 3 · hủy niêm yết: {hist.muc3}</span>}
+              <span className="faint xs">Mức độ các vụ đã xảy ra ở nhóm này:</span>
+              <span className="badge b-m">Cảnh báo, xử phạt: {hist.muc1}</span>
+              <span className="badge b-h">Kiểm soát, tạm ngừng: {hist.muc2}</span>
+              {hist.muc3 > 0 && <span className="badge b-vh">Hủy niêm yết: {hist.muc3}</span>}
             </div>
           )}
           {res.missing.length > 0 && (
             <p className="faint xs" style={{ marginTop: 10 }}>
-              Thiếu {res.missing.length} thông tin ({res.missing.map((k) => m.features.label[k] ?? k).slice(0, 4).join("; ")}
-              {res.missing.length > 4 ? "…" : ""}) – mô hình dùng mức trung vị thay thế, độ chính xác có thể giảm.
+              Thiếu: {res.missing.map((k) => m.features.label[k] ?? k).slice(0, 4).join("; ")}
+              {res.missing.length > 4 ? "…" : ""} – dùng mức trung vị thị trường, độ chính xác giảm.
             </p>
           )}
         </div>
@@ -579,31 +551,23 @@ function ResultCard({ m, res, ticker, fy, company, detail, pub }: {
           <div className="legend mt xs">
             <span><span className="dot" style={{ background: "var(--red)" }} /> Làm tăng rủi ro</span>
             <span><span className="dot" style={{ background: "var(--green)" }} /> Làm giảm rủi ro</span>
-            <span className="faint">so với doanh nghiệp trung bình (log-odds)</span>
           </div>
         </div>
         <div>
-          <h3 className="h3">Mỗi nhóm tín hiệu góp bao nhiêu</h3>
-          <div className="blocks">
-            {(["fin", "gov", "txt", "ctrl"] as const).map((b) => (
-              <div key={b} className="block-row">
-                <span className="small">{BLOCK_NAME[b]}</span>
-                <div className="track"><span style={{ width: `${(100 * res.blocks[b]) / tot}%`, background: BLOCK_COLOR[b] }} /></div>
-                <span className="num small">{fmtPct(res.blocks[b] / tot, 0)}</span>
-              </div>
-            ))}
-          </div>
-          <p className="faint xs">Tỷ trọng độ lớn đóng góp của từng nhóm vào điểm của báo cáo này.</p>
+          {company?.listed && company.pct1 != null && (
+            <div className="callout small">
+              <b>Điểm hiện tại của {company.t} trên web:</b> {fmtInt(company.pct1)}/100 · {BAND[bandOf(company.pct1)!].label}. Điểm này dùng
+              dữ liệu mới nhất (BCTC năm gần nhất, sự kiện đến nay) nên có thể khác điểm của riêng báo cáo bạn tải lên.{" "}
+              <Link to={`/c/${company.t}`}>Xem hồ sơ ›</Link>
+            </div>
+          )}
           {yr && (
             <div className="callout mt small">
-              <b>Đối chiếu thực tế (dữ liệu đề tài):</b> trong 12 tháng sau ngày công bố BCTN năm {fy},{" "}
+              <b>Đối chiếu thực tế:</b> trong 12 tháng sau ngày công bố BCTN năm {fy},{" "}
               {company?.t ?? ticker}{" "}
               {yr.Y1 === 1 ? <b className="neg">có bị xử lý vì vi phạm tuân thủ</b> : yr.Y1 === 0 ? <b className="pos">không bị xử lý vì vi phạm tuân thủ</b> : "chưa có nhãn"}
               .{" "}
-              {inSample
-                ? "Lưu ý: mô hình đã học cả năm này nên đây là minh họa, không phải kiểm định độc lập."
-                : "Năm này nằm ngoài dữ liệu huấn luyện."}{" "}
-              <Link to={`/c/${company?.t ?? ticker}`}>Xem lịch sử sự kiện ›</Link>
+              {inSample ? "(Năm này mô hình đã học, chỉ để minh họa.)" : ""}
             </div>
           )}
         </div>
@@ -612,7 +576,7 @@ function ResultCard({ m, res, ticker, fy, company, detail, pub }: {
   );
 }
 
-const TONE_NAME = { tieu_cuc: "Từ tiêu cực gặp nhiều", tich_cuc: "Từ tích cực", bat_dinh: "Từ bất định", phap_ly: "Từ pháp lý" } as const;
+const TONE_NAME = { tieu_cuc: "Từ tiêu cực gặp nhiều", phap_ly: "Từ pháp lý" } as const;
 
 function fmtValue(k: string, v: number) {
   if (["roa", "leverage", "cfo_ta", "sales_growth", "w_numeric_share"].includes(k)) return fmtPct(v);
@@ -630,25 +594,6 @@ function DocSummary({ parsed, textOk, x, simYear, m, onOcr }: {
 }) {
   const c = parsed.clean;
   const bad = parsed.quality.filter((q) => q !== "ok").length;
-  const pie = {
-    tooltip: { trigger: "item" },
-    legend: { top: "middle", right: 0, left: "auto", orient: "vertical" },
-    series: [
-      {
-        type: "pie",
-        radius: ["52%", "80%"],
-        center: ["32%", "50%"],
-        label: { show: false },
-        itemStyle: { borderColor: "var(--bg)", borderWidth: 2 },
-        data: [
-          { name: "Nội dung dùng để chấm", value: c.nKept, itemStyle: { color: "var(--brand)" } },
-          { name: "Báo cáo tài chính (bỏ)", value: c.nFs, itemStyle: { color: "var(--brand-4)" } },
-          { name: "Kiểm toán (bỏ)", value: c.nAudit, itemStyle: { color: "var(--yellow)" } },
-          { name: "Mục lục, trang trống, khác", value: Math.max(0, c.nPages - c.nKept - c.nFs - c.nAudit), itemStyle: { color: "var(--text-3)" } },
-        ],
-      },
-    ],
-  };
   const rows: Array<[string, string]> = [
     ["w_log_syl", "Độ dài"],
     ["w_sent_len", "Âm tiết / câu"],
@@ -667,7 +612,6 @@ function DocSummary({ parsed, textOk, x, simYear, m, onOcr }: {
         <span><b className="num">{fmtInt(c.nWarn)}</b> câu nhắc cảnh báo/kiểm soát đã bỏ</span>
         {parsed.ocrDone > 0 && <span><b className="num">{fmtInt(parsed.ocrDone)}</b> trang đã OCR</span>}
       </div>
-      <Chart option={pie} height={150} />
       {bad > 0 && (
         <div className={`callout ${textOk ? "" : "warn"} small`}>
           {bad} trang không có lớp chữ dùng được (ảnh scan hoặc font cũ){!textOk && " – văn bản quá ít để chấm phần ngôn ngữ"}.{" "}
@@ -703,7 +647,7 @@ function DocSummary({ parsed, textOk, x, simYear, m, onOcr }: {
           })}
         </tbody>
       </table>
-      {(["tieu_cuc", "bat_dinh", "phap_ly", "tich_cuc"] as const).map((g) => {
+      {(["tieu_cuc", "phap_ly"] as const).map((g) => {
         const h = Object.entries(parsed.tf.tone_hits[g] ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
         if (!h.length) return null;
         return (
@@ -713,10 +657,6 @@ function DocSummary({ parsed, textOk, x, simYear, m, onOcr }: {
           </div>
         );
       })}
-      <p className="faint xs" style={{ margin: 0 }}>
-        Văn bản được đo bằng cùng quy tắc đã dùng để huấn luyện mô hình (kiểm tra khớp từng chữ số với chương trình Python của đề
-        tài). Mọi phép tính diễn ra trong trình duyệt.
-      </p>
       {fold(parsed.fileName).includes("bctc") && (
         <div className="callout warn small">Tên tệp gợi ý đây là báo cáo tài chính, không phải báo cáo thường niên – kết quả có thể sai.</div>
       )}

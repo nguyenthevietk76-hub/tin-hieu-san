@@ -85,7 +85,7 @@ export interface CompanyDetail {
   years: FirmYear[];
   events: EventRec[];
   fin: Array<Record<string, number | string | null>>;
-  live?: { as_of: string; x: Drivers; drivers_Y1: Drivers; drivers_Y2: Drivers };
+  live?: { as_of: string; bctn_fy?: number; x: Drivers; drivers_Y1: Drivers; drivers_Y2: Drivers };
   delist?: { last_trade?: string; delist_from?: string; delist_title?: string; delist_url?: string };
 }
 

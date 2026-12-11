@@ -684,3 +684,5 @@ a.tk:hover { text-decoration: none; color: var(--brand-text); }
   .form-grid { grid-template-columns: 1fr; }
   .result-tier { font-size: 28px; }
 }
+.result-facts { margin: 10px 0 0; padding-left: 18px; color: var(--text-2); font-size: 14px; line-height: 1.7; max-width: 600px; }
+.result-facts b { color: var(--text); }

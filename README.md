@@ -32,7 +32,7 @@ python pipeline/fetch_fin.py --refresh          # tải lại toàn bộ (khi c�
 python pipeline/build_data.py                   # đọc D:/NCKH_EWS + pipeline/ext, ghi app/public/data
 python pipeline/build_data.py --refresh-text    # quét lại toàn bộ văn bản BCTN (~3 phút)
 python pipeline/build_data.py --src E:/ban_sao  # dùng một bản sao dữ liệu khác
-python pipeline/build_scorer.py                 # mô hình chấm điểm BCTN → scorer.json, scorer_centroids.json
+python pipeline/build_scorer.py                 # mô hình tuân thủ chung (chạy TRƯỚC build_data) → scorer.json
 python pipeline/build_scorer.py --refresh       # tính lại đặc trưng văn bản của ~6.200 BCTN (~12 phút)
 python pipeline/test_parity.py                  # kiểm tra bản JS và bản Python cho cùng đặc trưng
 ```
@@ -81,7 +81,7 @@ scan; chỉ bộ nhận dạng tiếng Việt được tải về lần đầu.
 
 ## Điểm rủi ro
 
-Hai mô hình hồi quy logistic: **tuân thủ** (E1, E3, E4, E7) và **tài chính** (E2, E5, E6), dự báo xác suất phát sinh
+**Tuân thủ** (E1, E3, E4, E7): dùng chung một mô hình với trang Chấm điểm BCTN (`build_scorer.py`; `build_data.py` kiểm tra hệ số khớp `scorer.json`). **Tài chính** (E2, E5, E6): mô hình riêng của web. Cả hai là hồi quy logistic, dự báo xác suất phát sinh
 sự kiện trong 12 tháng sau thời điểm đánh giá. Đầu vào: lịch sử xử lý, trạng thái cảnh báo hiện hành, độ trễ và định
 dạng công bố BCTN, tín hiệu ngôn ngữ trong phần thuyết minh BCTN, ROA và dòng tiền HĐKD / tổng tài sản từ BCTC năm
 gần nhất đã công bố trước thời điểm đánh giá. Kiểm định walk-forward 2019–2024: AUC ≈ 0,71 (tuân thủ) và 0,77 (tài

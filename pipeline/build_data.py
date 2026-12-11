@@ -158,6 +158,27 @@ def history_features(frame: pd.DataFrame, ev: pd.DataFrame, origin_col: str) -> 
     return h
 
 
+def vci_ratios(fin: pd.DataFrame, t: str, due_fy: int, as_of: pd.Timestamp) -> dict:
+    """Các biến tài chính của mô hình tuân thủ từ BCTC năm gần nhất (VCI) đã công bố trước mốc dữ liệu."""
+    out = dict.fromkeys(["roa", "leverage", "cfo_ta", "size", "sales_growth"], np.nan)
+    g = fin[(fin.ticker == t) & fin.fiscal_year.between(due_fy - 1, due_fy)]
+    g = g[g.public_date.isna() | (g.public_date <= as_of)]
+    if not len(g):
+        return out
+    cur = g.iloc[-1]
+    prev = fin[(fin.ticker == t) & (fin.fiscal_year == cur.fiscal_year - 1)]
+    prev = prev.iloc[0] if len(prev) else None
+    ta = cur.total_assets if cur.total_assets > 0 else np.nan
+    ta_avg = (ta + prev.total_assets) / 2 if prev is not None and prev.total_assets > 0 else ta
+    out["roa"] = cur.net_income / ta_avg
+    out["leverage"] = cur.liabilities / ta
+    out["cfo_ta"] = cur.cfo / ta
+    out["size"] = np.log(ta)
+    if prev is not None and prev.net_revenue > 0:
+        out["sales_growth"] = (cur.net_revenue - prev.net_revenue) / prev.net_revenue
+    return out
+
+
 # --------------------------------------------------------------------------- financials
 FIN_COLS = ["current_assets", "total_assets", "liabilities", "current_liabilities", "st_borrowings", "lt_borrowings",
             "equity", "paid_in_capital", "retained_earnings", "net_revenue", "gross_profit", "interest_expense",
@@ -555,6 +576,48 @@ def main() -> None:
         }
         log(f"{target}: walk-forward AUC {res[target]['oos'].get('auc')} (2019–2024)")
 
+    # ---- Rủi ro tuân thủ (Y1): MỘT mô hình cho toàn web = mô hình của trang "Chấm điểm BCTN" (build_scorer.py)
+    import build_scorer as BS
+    sc = json.loads((OUT / "scorer.json").read_text("utf-8"))
+    C1, L1, inds = sc["train"]["C"], sc["train"]["l1_ratio"], sc["industries"]
+    panel = pd.read_csv(sorted((src / "data/processed").glob("panel_*.csv"))[-1], encoding="utf-8-sig")
+    stx = pd.read_csv(BS.CACHE / "scorer_text.csv")
+    S = df[["ticker", "fiscal_year", "origin", "exchange", "industry_l1", "Y1"]].copy()
+    pcols = ["main_sample"] + BS.FIN + ["arlag", "dual", "big4"]
+    for tab, cols in [(panel, pcols), (stx, BS.TXT)]:
+        tmp = S[["ticker", "fiscal_year"]].merge(tab[["ticker", "fiscal_year"] + cols], how="left",
+                                                 on=["ticker", "fiscal_year"], validate="m:1")
+        tmp.index = S.index
+        S[cols] = tmp[cols]
+    S["main_sample"] = S["main_sample"].fillna(0)
+    S["hist_y1_3y"] = BS.history(src, S)
+    S["lg"] = np.nan
+    d1 = [None] * len(S)
+    for T in range(2017, 2025):
+        tr = S[(S.main_sample == 1) & (S.fiscal_year <= T - 2)]
+        pr, m = BS.fit(tr, inds, C1, L1)
+        idx = np.where(S.fiscal_year == T)[0]
+        S.iloc[idx, S.columns.get_loc("lg")] = BS.logit(pr, m, S.iloc[idx]) - BS.prior_offset(tr.Y1)
+        for i, c in zip(idx, BS.contributions(pr, m, S.iloc[idx])):
+            d1[i] = c
+    df["p_Y1"] = 1 / (1 + np.exp(-S["lg"]))
+    df["d_Y1"] = d1
+    df["x_Y1"] = BS.raw_inputs(S)
+    trm = S[S.main_sample == 1]
+    pr1, m1 = BS.fit(trm, inds, C1, L1)
+    off1 = BS.prior_offset(trm.Y1)
+    drift = max(abs(sc["coef"][c] - v) for c, v in zip(pr1.cols, m1.coef_[0]))
+    assert drift < 1e-6, f"mô hình tuân thủ lệch scorer.json ({drift:.2g}) – chạy lại build_scorer.py trước"
+    oos1 = (S.main_sample == 1) & df.fiscal_year.between(2019, 2024)
+    res["Y1"] = {
+        "oos": metrics(df.loc[oos1, "Y1"], df.loc[oos1, "p_Y1"]),
+        "per_year": {int(T): metrics(df.loc[oos1 & (df.fiscal_year == T), "Y1"], df.loc[oos1 & (df.fiscal_year == T), "p_Y1"])
+                     for T in range(2019, 2025)},
+        "coef": {c: round(float(v), 4) for c, v in zip(pr1.cols, m1.coef_[0])},
+        "intercept": round(float(m1.intercept_[0] - off1), 4),
+    }
+    log(f"Y1 (mô hình chung với Chấm điểm BCTN): AUC {res['Y1']['oos'].get('auc')} (mẫu chính 2019–2024)")
+
     # percentile within year
     for target in ["Y1", "Y2"]:
         df[f"pct_{target}"] = df.groupby("fiscal_year")[f"p_{target}"].rank(pct=True) * 100
@@ -586,10 +649,26 @@ def main() -> None:
     for c in fl:
         live[c] = fl[c].values
     XL, _ = design_matrix(live, fill)
-    for target in ["Y1", "Y2"]:
+    for target in ["Y2"]:  # Y1: xem khối "Y1 hiện tại" bên dưới
         live[f"live_p_{target}"] = res[target]["final"].proba(XL)
         live[f"live_c_{target}"] = list(res[target]["final"].contrib(XL))
         live[f"live_pct_{target}"] = live[f"live_p_{target}"].rank(pct=True) * 100
+    # Y1 hiện tại: BCTN gần nhất có trong dữ liệu + BCTC năm gần nhất (VCI) + lịch sử xử lý đến mốc dữ liệu
+    Sl = live[["ticker", "fiscal_year"]].merge(
+        S.drop(columns=["origin", "exchange", "Y1", "lg"] + BS.FIN), on=["ticker", "fiscal_year"], how="left")
+    Sl["exchange"] = live["exchange_now"].values
+    Sl["origin"] = as_of
+    Sl["hist_y1_3y"] = BS.history(src, Sl).values
+    fl1 = [vci_ratios(fin, t, due_fy, as_of) for t in Sl["ticker"]]
+    for k in BS.FIN:
+        Sl[k] = [r[k] for r in fl1]
+    raw = BS.logit(pr1, m1, Sl)
+    ref = np.array(sc["ref_logits_2024"])
+    live["live_p_Y1"] = 1 / (1 + np.exp(-(raw - off1)))
+    live["live_pct_Y1"] = [100 * float((ref < v).mean()) for v in raw]
+    live["live_d_Y1"] = BS.contributions(pr1, m1, Sl)
+    live["live_x_Y1"] = BS.raw_inputs(Sl)
+    live["live_fy_Y1"] = Sl["fiscal_year"].values
     live = live.set_index("ticker")
     log(f"live now-cast: {len(live)} listed HOSE/HNX firms")
 
@@ -616,12 +695,13 @@ def main() -> None:
     for t, g in df.sort_values("fiscal_year").groupby("ticker"):
         g = g.copy()
         yrs = records(g[year_cols])
-        for r, c1, c2, xs in zip(yrs, g["c_Y1"], g["c_Y2"], X.loc[g.index].values):
+        for r, c1, c2, xs, x1 in zip(yrs, g["d_Y1"], g["c_Y2"], X.loc[g.index].values, g["x_Y1"]):
             r["top_neg"] = json.loads(r["top_neg"]) if r.get("top_neg") else {}
-            if not np.isnan(c1).all():
-                r["drivers_Y1"] = {f: round(float(v), 3) for f, v in zip(FEAT, c1) if not np.isnan(v)}
+            if c1 is not None:
+                r["drivers_Y1"] = c1
+            if not np.isnan(c2).all():
                 r["drivers_Y2"] = {f: round(float(v), 3) for f, v in zip(FEAT, c2) if not np.isnan(v)}
-            r["x"] = {f: round(float(v), 3) for f, v in zip(FEAT, xs)}
+            r["x"] = {f: round(float(v), 3) for f, v in zip(FEAT, xs)} | x1
         last = g.iloc[-1]
         lv = live.loc[t] if t in live.index else None
         e_t = by_ev.get(t)
@@ -657,8 +737,10 @@ def main() -> None:
         if lv is not None:
             detail["live"] = {
                 "as_of": as_of.strftime("%Y-%m-%d"),
-                "x": {f: round(float(v), 3) for f, v in zip(FEAT, XL.loc[XL.index[list(live.index).index(t)]].values)},
-                "drivers_Y1": {f: round(float(v), 3) for f, v in zip(FEAT, lv["live_c_Y1"]) if not np.isnan(v)},
+                "x": {f: round(float(v), 3) for f, v in zip(FEAT, XL.loc[XL.index[list(live.index).index(t)]].values)}
+                | lv["live_x_Y1"],
+                "bctn_fy": int(lv["live_fy_Y1"]),
+                "drivers_Y1": lv["live_d_Y1"],
                 "drivers_Y2": {f: round(float(v), 3) for f, v in zip(FEAT, lv["live_c_Y2"]) if not np.isnan(v)},
             }
         if t in set(delist.ticker):
@@ -739,12 +821,12 @@ def main() -> None:
         "e_def": E_DEF,
         "features": FEATURES,
         "model": {
-            t: {
-                "oos": res[t]["oos"], "per_year": res[t]["per_year"],
-                "coef": res[t]["final"].coef(),
-                "intercept": round(float(res[t]["final"].lr.intercept_[0]), 4),
-            }
-            for t in ["Y1", "Y2"]
+            "Y1": {k: res["Y1"][k] for k in ["oos", "per_year", "coef", "intercept"]},
+            "Y2": {
+                "oos": res["Y2"]["oos"], "per_year": res["Y2"]["per_year"],
+                "coef": res["Y2"]["final"].coef(),
+                "intercept": round(float(res["Y2"]["final"].lr.intercept_[0]), 4),
+            },
         },
         "lexicon": LEX,
     }
