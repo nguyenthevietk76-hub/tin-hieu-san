@@ -655,7 +655,7 @@ a.tk:hover { text-decoration: none; color: var(--brand-text); }
 .result-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: center; }
 .result-tier { font-size: 34px; font-weight: 750; letter-spacing: -.02em; margin-top: 8px; }
 .result-gauge { position: relative; }
-.gauge-lbl { position: absolute; left: 0; right: 0; top: 92px; display: flex; flex-direction: column; align-items: center; }
+.gauge-lbl { position: absolute; left: 0; right: 0; top: 74px; display: flex; flex-direction: column; align-items: center; }
 .gauge-lbl .num { font-size: 30px; font-weight: 750; line-height: 1; }
 .gauge-scale { display: flex; justify-content: space-between; margin-top: -8px; }
 .sev-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
@@ -686,3 +686,6 @@ a.tk:hover { text-decoration: none; color: var(--brand-text); }
 }
 .result-facts { margin: 10px 0 0; padding-left: 18px; color: var(--text-2); font-size: 14px; line-height: 1.7; max-width: 600px; }
 .result-facts b { color: var(--text); }
+.dbar.one::after { display: none; }
+.drivers2 { gap: 8px 32px; }
+.result .callout { max-width: 640px; }

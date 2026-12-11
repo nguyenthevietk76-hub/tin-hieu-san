@@ -390,7 +390,7 @@ export function ScoreReport() {
                   </select>
                 </Field>
               </div>
-              <h3 className="h3 mt">Số liệu tài chính năm {fy} (tỷ đồng)</h3>
+              <h3 className="h3" style={{ marginTop: 22 }}>Số liệu tài chính năm {fy} (tỷ đồng)</h3>
               <p className="faint xs" style={{ margin: "0 0 8px" }}>
                 {detail?.fin?.length ? "Điền sẵn từ báo cáo tài chính trên web (nguồn Vietcap). " : "Chưa có số liệu của mã này – nhập từ BCTC trong báo cáo. "}
                 Để trống ô nào thì mô hình dùng mức trung vị của thị trường.
@@ -458,16 +458,16 @@ function ResultCard({ m, res, ticker, fy, company, detail, pub }: {
         endAngle: -20,
         min: 0,
         max: 100,
-        radius: "100%",
-        center: ["50%", "62%"],
+        radius: "92%",
+        center: ["50%", "58%"],
         axisLine: {
           lineStyle: {
             width: 14,
             color: [[0.8, "var(--green)"], [0.9, "var(--yellow)"], [0.95, "var(--red-2)"], [1, "var(--red)"]],
           },
         },
-        pointer: { length: "62%", width: 5, itemStyle: { color: "var(--text)" } },
-        anchor: { show: true, size: 10, itemStyle: { color: "var(--text)" } },
+        pointer: { icon: "triangle", length: 14, width: 10, offsetCenter: [0, "-74%"], itemStyle: { color: "var(--text)" } },
+        anchor: { show: false },
         axisTick: { show: false },
         splitLine: { show: false },
         axisLabel: { show: false },
@@ -516,58 +516,8 @@ function ResultCard({ m, res, ticker, fy, company, detail, pub }: {
               {res.missing.length > 4 ? "…" : ""} – dùng mức trung vị thị trường, độ chính xác giảm.
             </p>
           )}
-        </div>
-        <div className="result-gauge">
-          <Chart option={gauge as never} height={170} />
-          <div className="gauge-lbl">
-            <span className="num" style={{ color: info.color }}>{fmtInt(res.pctAbove)}</span>
-            <span className="faint xs">bách phân vị</span>
-          </div>
-          <div className="gauge-scale xs faint">
-            <span>Thấp</span>
-            <span>Theo dõi 80</span>
-            <span>Cao 90</span>
-            <span>Rất cao 95</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid g-2" style={{ marginTop: 18 }}>
-        <div>
-          <h3 className="h3">Điều gì đẩy rủi ro lên / kéo xuống</h3>
-          {[...up, ...down].map((c) => (
-            <div className="driver" key={c.key}>
-              <div>
-                <div className="lbl">{c.label}</div>
-                <div className="val">
-                  <span className="dot" style={{ background: BLOCK_COLOR[c.block], marginRight: 5 }} />
-                  {BLOCK_NAME[c.block]}
-                  {c.value != null && <> · {fmtValue(c.key, c.value)}</>}
-                </div>
-              </div>
-              <div className="dbar" aria-hidden="true">
-                <span
-                  style={{
-                    left: c.contrib > 0 ? "50%" : `${50 - (Math.abs(c.contrib) / max) * 50}%`,
-                    width: `${(Math.abs(c.contrib) / max) * 50}%`,
-                    background: c.contrib > 0 ? "var(--red)" : "var(--green)",
-                  }}
-                />
-              </div>
-              <div className="num small" style={{ textAlign: "right", color: c.contrib > 0 ? "var(--red)" : "var(--green)" }}>
-                {c.contrib > 0 ? "+" : "−"}
-                {Math.abs(c.contrib).toFixed(2)}
-              </div>
-            </div>
-          ))}
-          <div className="legend mt xs">
-            <span><span className="dot" style={{ background: "var(--red)" }} /> Làm tăng rủi ro</span>
-            <span><span className="dot" style={{ background: "var(--green)" }} /> Làm giảm rủi ro</span>
-          </div>
-        </div>
-        <div>
           {company?.listed && company.pct1 != null && (
-            <div className="callout small">
+            <div className="callout small mt">
               <b>Điểm hiện tại của {company.t} trên web:</b> {fmtInt(company.pct1)}/100 · {BAND[bandOf(company.pct1)!].label}. Điểm này dùng
               dữ liệu mới nhất (BCTC năm gần nhất, sự kiện đến nay) nên có thể khác điểm của riêng báo cáo bạn tải lên.{" "}
               <Link to={`/c/${company.t}`}>Xem hồ sơ ›</Link>
@@ -583,6 +533,43 @@ function ResultCard({ m, res, ticker, fy, company, detail, pub }: {
             </div>
           )}
         </div>
+        <div className="result-gauge">
+          <Chart option={gauge as never} height={170} />
+          <div className="gauge-lbl">
+            <span className="num" style={{ color: info.color }}>{fmtInt(res.pctAbove)}</span>
+            <span className="faint xs">bách phân vị</span>
+          </div>
+          <div className="xs faint" style={{ textAlign: "center" }}>Ngưỡng: Theo dõi 80 · Cao 90 · Rất cao 95</div>
+        </div>
+      </div>
+
+      <h3 className="h3" style={{ marginTop: 22 }}>Điều gì đẩy rủi ro lên / kéo xuống</h3>
+      <div className="grid g-2 drivers2">
+        {([["Làm tăng rủi ro", up, "var(--red)"], ["Làm giảm rủi ro", down, "var(--green)"]] as const).map(([title, list, color]) => (
+          <div key={title}>
+            <div className="xs" style={{ color, fontWeight: 600, marginBottom: 2 }}>{title}</div>
+            {list.length === 0 && <div className="faint small" style={{ padding: "8px 0" }}>Không có yếu tố đáng kể</div>}
+            {list.map((c) => (
+              <div className="driver" key={c.key}>
+                <div>
+                  <div className="lbl">{c.label}</div>
+                  <div className="val">
+                    <span className="dot" style={{ background: BLOCK_COLOR[c.block], marginRight: 5 }} />
+                    {BLOCK_NAME[c.block]}
+                    {c.value != null && <> · {fmtValue(c.key, c.value)}</>}
+                  </div>
+                </div>
+                <div className="dbar one" aria-hidden="true">
+                  <span style={{ left: 0, width: `${(Math.abs(c.contrib) / max) * 100}%`, background: color }} />
+                </div>
+                <div className="num small" style={{ textAlign: "right", color }}>
+                  {c.contrib > 0 ? "+" : "−"}
+                  {Math.abs(c.contrib).toFixed(2)}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
   );
