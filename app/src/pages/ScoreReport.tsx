@@ -73,6 +73,10 @@ function detectTicker(pages: string[], cos: Company[]): string | null {
   return bs >= 3 ? best : null;
 }
 
+/** Lỗi do tab còn chạy bản web cũ (tệp mã đã bị thay sau khi cập nhật), không phải do tệp PDF. */
+const isStaleBuild = (e: unknown) =>
+  /dynamically imported module|Importing a module script failed|error loading dynamically imported|Failed to fetch/i.test(String((e as Error)?.message ?? e));
+
 const toNum = (s: string) => {
   const v = Number(String(s).replace(/\s/g, "").replace(/\./g, "").replace(",", "."));
   return s.trim() === "" || !isFinite(v) ? null : v;
@@ -147,7 +151,11 @@ export function ScoreReport() {
       setPub(cd && cd > `${y}-12-31` && cd <= `${y + 2}-06-30` ? cd : "");
       setStage("ready");
     } catch (e) {
-      setErr(`Không đọc được tệp PDF (${(e as Error).message}). Tệp có thể bị khóa mật khẩu hoặc hỏng.`);
+      setErr(
+        isStaleBuild(e)
+          ? "Web vừa được cập nhật phiên bản mới. Hãy tải lại trang (F5) rồi chọn lại tệp."
+          : `Không đọc được tệp PDF (${(e as Error).message}). Tệp có thể bị khóa mật khẩu hoặc hỏng.`,
+      );
       setStage("error");
     }
   };
@@ -168,7 +176,11 @@ export function ScoreReport() {
       if (p.gov.big4 != null) setBig4(String(p.gov.big4));
       if (!ticker && p.tickerGuess) setTicker(p.tickerGuess);
     } catch (e) {
-      setErr(`OCR không chạy được (${(e as Error).message}). Cần kết nối mạng để tải bộ nhận dạng tiếng Việt lần đầu.`);
+      setErr(
+        isStaleBuild(e)
+          ? "Web vừa được cập nhật phiên bản mới. Hãy tải lại trang (F5) rồi chọn lại tệp."
+          : `OCR không chạy được (${(e as Error).message}). Cần kết nối mạng để tải bộ nhận dạng tiếng Việt lần đầu.`,
+      );
     }
     setStage("ready");
   };
